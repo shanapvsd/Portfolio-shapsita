@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHAPSITA</title>
+<meta name="description" content="SHAPSITA – photography portfolio: editorial, brand content, people, music, packshots, weddings.">
+
+<!-- Icône d'onglet (favicon) : le logo -->
+<link rel="icon" type="image/svg+xml" href="PORTFOLIO-HEADER.svg">
+
+<!-- Aperçu du lien (Instagram, WhatsApp, iMessage, etc.)
+     ⚠ Les réseaux exigent une adresse COMPLÈTE : remplace https://VOTRE-DOMAINE.com par l'adresse
+     réelle du site une fois en ligne (même chose pour og:url et og:image). -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SHAPSITA">
+<meta property="og:title" content="SHAPSITA">
+<meta property="og:description" content="Photography portfolio – editorial, brand content, people, music, packshots, weddings.">
+<meta property="og:url" content="https://VOTRE-DOMAINE.com/">
+<meta property="og:image" content="https://VOTRE-DOMAINE.com/grinchbodyhoodie004-cover-portfolio.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* ==========================================================
+   VARIABLES
+   ========================================================== */
+:root{
+  --gap:clamp(14px,2.4vw,32px);        /* espace entre les covers / les photos */
+  --pad:clamp(20px,6vw,90px);          /* marges du header */
+  --grid-w:700px;                      /* largeur max de la grille de l'accueil */
+  --project-w:900px;                   /* largeur max des pages dossier (taille des photos) */
+  --logo-h:clamp(40px,5.8vw,66px);
+  --hp:clamp(20px,4vw,44px);           /* marge haute/basse du header */
+  --thin:"Helvetica Neue","HelveticaNeue-Light","Helvetica Neue Light",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#111;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+
+/* ==========================================================
+   HEADER : logo centré, burger à gauche, icônes à droite
+   ========================================================== */
+.site-header{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  padding:var(--hp) var(--pad)}
+.logo img{height:var(--logo-h);width:auto}
+.header-icons{position:absolute;right:var(--pad);top:calc(var(--hp) + var(--logo-h)/2);
+  transform:translateY(-50%);display:flex;gap:16px}
+.header-icons a{display:block;width:22px;height:22px;transition:opacity .2s}
+.header-icons a:hover{opacity:.4}
+.header-icons svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:.9;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* ==========================================================
+   MENU BURGER : burger à gauche ; au survol, la liste se déroule dessous
+   (dans le header, elle pousse le contenu vers le bas : elle ne recouvre jamais les photos)
+   ========================================================== */
+.nav{display:contents}
+.burger{position:absolute;left:calc(var(--pad) - 12px);top:calc(var(--hp) + var(--logo-h)/2);
+  transform:translateY(-50%);display:block;width:46px;height:46px;padding:11px;
+  background:none;border:0;cursor:pointer;color:#111}
+.burger svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:.9;
+  stroke-linecap:round;transition:opacity .2s}
+.dropdown{flex:0 0 100%;order:3;overflow:hidden;max-height:0;pointer-events:none;
+  margin-top:min(0px,calc(23px - var(--logo-h)/2));          /* colle la liste au burger (pas de trou au survol) */
+  transition:max-height .45s ease,padding .45s ease}
+.dropdown ul{list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:16px;
+  width:max-content;pointer-events:auto}
+.dropdown a{display:block;white-space:nowrap;font-family:var(--thin);font-size:11px;font-weight:200;
+  letter-spacing:.26em;text-transform:uppercase;color:#444;transition:opacity .2s}
+.dropdown a:hover{opacity:.4}
+.dropdown a[aria-current="page"]{color:#000}      /* dossier où l'on se trouve */
+.nav.open .dropdown{max-height:360px;padding:14px 0 10px}
+.nav.open .burger svg{opacity:.45}
+@media (hover:hover){
+  .nav:hover .dropdown,.nav:focus-within .dropdown{max-height:360px;padding:14px 0 10px}
+  .nav:hover .burger svg{opacity:.45}
+  .nav.suppress:hover .dropdown{max-height:0;padding:0}       /* fermé après un clic */
+}
+
+/* ==========================================================
+   ACCUEIL : grille 2 colonnes, covers 4:3
+   ========================================================== */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap);
+  width:min(var(--grid-w),100% - 2*clamp(28px,12vw,160px));margin:0 auto;padding:0 0 clamp(40px,6vw,80px)}
+.card{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#eee;container-type:inline-size}
+.card img{width:100%;height:100%;object-fit:cover}
+.card .label{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;
+  padding:0 7%;background:rgba(255,255,255,.7);color:#444;opacity:0;transition:opacity .3s;
+  font-family:var(--thin);font-weight:100;font-size:var(--fs,5cqw);text-transform:uppercase}  /* lettres réparties sur toute la largeur */
+.card .label i{font-style:normal}
+.card:hover .label{opacity:1}
+@media (hover:none){.card .label{opacity:1;inset:auto 0 0 0;padding:8px 7%;font-size:min(var(--fs,3.6cqw),3.6cqw)}}
+.card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc((100% - var(--gap))/2)}
+@media (max-width:560px){
+  .card:last-child:nth-child(odd){width:100%}
+  .grid{grid-template-columns:1fr;width:min(var(--grid-w),100% - 56px)}
+}
+
+/* ==========================================================
+   PAGE DOSSIER : titre + rangées de photos au format d'origine
+   ========================================================== */
+.project{width:min(var(--project-w),100% - 2*clamp(28px,6vw,90px));margin:0 auto;padding-bottom:clamp(40px,6vw,80px)}
+.project h1{font-family:var(--thin);font-weight:200;font-size:clamp(14px,1.7vw,19px);letter-spacing:.45em;
+  padding-left:.45em;text-transform:uppercase;text-align:center;color:#444;margin:4px 0 clamp(28px,4vw,52px)}
+.group + .group{margin-top:clamp(56px,8vw,110px)}            /* espace entre deux projets */
+.group-label{font-family:var(--thin);font-weight:200;font-size:clamp(11px,1.3vw,14px);letter-spacing:.38em;
+  line-height:1.7;text-transform:uppercase;text-align:left;color:#444;margin-bottom:clamp(18px,2.6vw,30px)}
+.group-label.below{margin:clamp(14px,2vw,24px) 0 0}
+.rows{display:flex;flex-direction:column;gap:var(--gap);opacity:0;transition:opacity .5s ease}
+.rows.ready{opacity:1}
+.row{display:flex;gap:var(--gap);justify-content:flex-start;align-items:flex-start}
+.row img{height:auto;min-width:0}
+.empty{text-align:center;font-family:var(--thin);font-weight:200;font-size:12px;letter-spacing:.3em;
+  text-transform:uppercase;color:#999;padding:40px 0}
+@media (max-width:560px){.project{width:min(var(--project-w),100% - 56px)}}
+
+/* ==========================================================
+   PHOTO OUVERTE (clic sur une photo)
+   ========================================================== */
+.row img{cursor:zoom-in}
+.viewer{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.93);opacity:0;visibility:hidden;cursor:zoom-out;
+  transition:opacity .3s ease,visibility 0s .3s}
+.viewer.open{opacity:1;visibility:visible;transition:opacity .3s ease}
+.viewer img{max-width:min(82vw,1100px);max-height:84vh;width:auto;height:auto;object-fit:contain;
+  box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.viewer .close{position:absolute;top:18px;right:22px;background:none;border:0;cursor:pointer;color:#111;
+  font-family:var(--thin);font-weight:100;font-size:34px;line-height:1}
+.viewer .arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;padding:0;
+  background:none;border:0;cursor:pointer;color:#111;opacity:.55;transition:opacity .2s}
+.viewer .arrow:hover{opacity:1}
+.viewer .arrow svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:.9;
+  stroke-linecap:round;stroke-linejoin:round}
+.viewer .prev{left:clamp(2px,2vw,32px)}
+.viewer .next{right:clamp(2px,2vw,32px)}
+.viewer .arrow[hidden]{display:none}
+@media (max-width:560px){.viewer .arrow{width:32px;height:48px}}
+body.viewing{overflow:hidden}
+
+/* Fondu à l'ouverture d'une page */
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+#app.enter{animation:fadein .55s ease both}
+@media (prefers-reduced-motion:reduce){#app.enter{animation:none}}
+
+/* ==========================================================
+   FOOTER
+   ========================================================== */
+.site-footer{text-align:center;padding:0 var(--pad) clamp(28px,4vw,48px);
+  font-size:11px;font-weight:300;letter-spacing:.14em;color:#999}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav" id="nav">
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="dropdown">
+      <svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg>
+    </button>
+    <nav class="dropdown" id="dropdown" aria-label="Folders"><ul id="menu-list"></ul></nav>
+  </div>
+  <a class="logo" href="#" aria-label="SHAPSITA – home"><img src="PORTFOLIO-HEADER.svg" alt="SHAPSITA"></a>
+  <div class="header-icons">
+    <a href="https://www.instagram.com/shapsitaa" target="_blank" rel="noopener" aria-label="Instagram">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>
+    </a>
+    <a href="mailto:shapsitaa@gmail.com" aria-label="Email">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<div class="viewer" id="viewer" aria-hidden="true">
+  <button class="close" aria-label="Close">&times;</button>
+  <button class="arrow prev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+  <img alt="">
+  <button class="arrow next" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+</div>
+
+<footer class="site-footer">&copy; SHAPSITA 2026 &ndash; Photographer</footer>
+
+<script>
+/* ==========================================================
+   CONTENU : seule partie à modifier pour ajouter / retirer des photos
+   ----------------------------------------------------------
+   Toutes les images sont dans le même dossier que ce fichier.
+   - cover      : image affichée sur l'accueil (omettre = dossier visible uniquement dans le menu)
+   - pageTitle  : titre affiché sur la page du dossier (par défaut : title)
+   - groups     : un bloc par projet. Un espace plus grand sépare les blocs.
+       date   : "AAAA-MM" (ex. "2026-10"). Les projets s'affichent automatiquement du plus récent
+                au plus ancien : un nouveau projet avec une date récente arrive donc en premier.
+                À date égale, l'ordre d'écriture ci-dessous est conservé.
+                Sans date (ex. People), l'ordre de la liste est conservé.
+       label  : (optionnel) texte affiché au-dessus des photos du bloc
+       photos : noms de fichiers dans l'ordre d'affichage (les plus récentes en premier)
+   ========================================================== */
+const PROJECTS = [
+  { slug:"editorial", title:"EDITORIAL", pageTitle:"EDITORIAL / BRAND CONTENT",
+    cover:"grinchbodyhoodie004-cover-portfolio.jpg", groups:[
+    { date:"2025-03", label:"Lisa Marrens, 2025", photos:["lisaedito1.jpg","lisaedito2.JPG"] },
+    { date:"2025-07", label:"Lisa and Nina for Glock186 swimwear, 2025", photos:["glockmaillots1.jpg","glockmaillots2.jpg","glockmaillots3.jpg","glockmaillots4.jpg",
+                              "glockmaillots5.jpg","glockmaillots6.jpg","glockmaillots7.jpg","glockmaillots8.jpg"] },
+    { date:"2025-04", label:"Scribble pants for Glock186, 2025", photos:["arthurglock.JPG","arthurglock1.jpg","arthurglock2.jpg"] },
+    { date:"2026-08", label:"Grinch Body Hoodie for Milan Caillouët Barneche, 2026", photos:["grinch1.jpg","grinch2.jpg","grinch3.jpg"] },
+    { date:"2026-09", label:"Kaftan for Colin Parlant--Lheriteau, 2026", photos:["kaftan1.jpg","kaftan2.jpg","kaftan3.jpg"] },
+    { date:"2026-10", label:"Thomas for Milan Caillouët Barneche, 2026", photos:["thomasM1.jpg","thomasM2.jpg"] },
+    { date:"2026-01", label:"Sae and Milan for Mum Said Store, 2026", photos:["mumsaid1.jpg","mumsaid2.jpg","mumsaid3.jpg","mumsaid4.jpg",
+                              "mumsaid5.jpg","mumsaid6.jpg","mumsaid7.jpg","mumsaid8.jpg"] },
+    { date:"2026-05", label:"Thomas, personal project, 2026", photos:["thomasfem.jpg"] },
+    { date:"2026-10", label:"Cyanotype type, 2026", photos:["ju1.jpg","ju2.jpg","ju3.jpg","ju4.jpg"] }
+  ]},
+  { slug:"people", title:"People", cover:"moi1.jpg", groups:[
+    /* pas de date : ajoute les nouvelles photos au DÉBUT de cette liste (la plus récente en premier) */
+    { photos:["moi1.jpg","lilou.jpg","thomasrouille.jpg","ledanseur.jpg","ihrbikinigrell.jpg",
+              "enceinte.JPG","vpant.jpg","noe.JPG","milanski.JPG","mila.jpg","papa.jpg"] }
+  ]},
+  { slug:"music", title:"MUSIC", cover:"romsii.jpg", groups:[
+    { date:"2024-08", label:"Romsii, 2024", photos:["romsii.jpg"] },
+    { date:"2024-10", label:"Neil and Marlich, 2024", photos:["neilmarlich.jpg"] }
+  ]},
+  { slug:"packshots", title:"PACKSHOTS", cover:"glaçons1.jpg", groups:[
+    { date:"2025-12", photos:["glaçons1.jpg","glaçons2.jpg","glaçons3.jpg"] },
+    { date:"2026-01", photos:["village.jpg"] }
+  ]},
+  { slug:"weddings", title:"WEDDINGS", cover:"wyatt2.jpg", groups:[
+    { date:"2026-06", label:"Pauline and Sébastien, 2026", photos:["psmariage1.jpg","psmariage2.jpg","psmariage3.jpg","psmariage4.jpg","psmariage5.jpg",
+                              "psmariage6.jpg","psmariage7.jpg","psmariage8.jpg","psmariage9.jpg","psmariage10.jpg",
+                              "psmariage11.jpg","psmariage12.jpg","psmariage13.jpg"] },
+    { date:"2024-12", label:"Wyatt, 2024", photos:["wyatt1.jpg","wyatt2.jpg"] }
+  ]},
+  { slug:"fragments", title:"FRAGMENTS", cover:"NY2.jpg", groups:[
+    { date:"2026-03", label:"New York, 2026", photos:["NY1.jpg","NY2.jpg","NY3.jpg","NY4.jpg","NY5.jpg","NY6.jpg","NY7.jpg","NY8.jpg"] }
+    // , { date:"AAAA-MM", label:"Autre voyage", photos:["..."] }
+  ]},
+  { slug:"documentary", title:"DOCUMENTARY",                 /* pas de cover : présent dans le menu uniquement */
+    groups:[ { date:"2026-06", label:"Manifestive, 2026", photos:["manifestive1.jpg","manifestive2.jpg","manifestive3.jpg"] } ] },
+  { slug:"digitals", title:"DIGITALS", groups:[              /* pas de cover : présent dans le menu uniquement */
+    { date:"2026-05", label:"Khim, 2026",   photos:["khim1.jpg","khim2.jpg","khim3.jpg","khim4.jpg"] },
+    { date:"2026-05", label:"Arthur, 2026", photos:["arthur1.jpg","arthur2.jpg","arthur3.jpg","arthur4.jpg"] }
+  ]}
+];
+
+/* ==========================================================
+   CODE (pas besoin d'y toucher)
+   ========================================================== */
+const app = document.getElementById("app");
+const src = f => encodeURIComponent(f);              // gère espaces, accents et &
+
+/* ---- Menu ---- */
+document.getElementById("menu-list").innerHTML =
+  PROJECTS.map(p => `<li><a href="#${p.slug}">${p.pageTitle || p.title}</a></li>`).join("");
+
+const nav = document.getElementById("nav"), burger = document.getElementById("burger");
+const setMenu = open => { nav.classList.toggle("open", open); burger.setAttribute("aria-expanded", open); };
+burger.addEventListener("click", e => { e.stopPropagation(); setMenu(!nav.classList.contains("open")); });
+document.addEventListener("click", e => { if (!nav.contains(e.target)) setMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+  setMenu(false); nav.classList.add("suppress");
+  nav.addEventListener("mouseleave", () => nav.classList.remove("suppress"), { once:true });
+}));
+
+/* ---- Accueil ---- */
+function renderHome(){
+  document.title = "SHAPSITA";
+  app.innerHTML = `<div class="grid">` + PROJECTS.filter(p => p.cover).map(p => {
+    const name = p.title;                                         // nom affiché au survol
+    const fs = Math.min(5, 85 / name.length);                     // taille réduite pour les noms longs
+    return `
+    <a class="card" href="#${p.slug}" aria-label="${name}">
+      <img src="${src(p.cover)}" alt="${name}">
+      <span class="label" aria-hidden="true" style="--fs:${fs.toFixed(2)}cqw">${[...name].map(c => `<i>${c === " " ? "&nbsp;" : c}</i>`).join("")}</span>
+    </a>`;
+  }).join("") + `</div>`;
+}
+
+/* ---- Page dossier : rangées de photos au format d'origine ---- */
+let token = 0, resizeTimer;
+
+function loadRatio(file){                      // renvoie le ratio largeur/hauteur de la photo
+  return new Promise(res => {
+    const im = new Image();
+    im.onload  = () => res({ file, ratio: im.naturalWidth / im.naturalHeight });
+    im.onerror = () => { console.warn("Image introuvable :", file); res(null); };
+    im.src = src(file);
+  });
+}
+
+function buildRows(box, items, title){
+  const per = window.innerWidth >= 900 ? 4 : 2;            // photos par rangée
+  box.innerHTML = "";
+  const rows = [];
+  for (let i = 0; i < items.length; i += per){
+    const row = document.createElement("div"); row.className = "row";
+    items.slice(i, i + per).forEach((it, k) => {
+      const img = new Image(); img.src = src(it.file); img.alt = `${title} ${i + k + 1}`; img.decoding = "async";
+      img.style.flex = `${it.ratio} 1 0%`;                  // largeur proportionnelle au ratio => même hauteur sur la rangée
+      row.appendChild(img);
+    });
+    box.appendChild(row); rows.push(row);
+  }
+  /* dernière rangée incomplète : même hauteur moyenne que les autres, centrée */
+  const last = rows[rows.length - 1];
+  if (last && last.children.length < per){
+    const W = box.clientWidth, gap = parseFloat(getComputedStyle(last).columnGap) || 0;
+    const full = rows.filter(r => r.children.length === per);
+    const tail = items.slice(items.length - last.children.length);
+    let h = full.length
+      ? full.reduce((s, r) => s + r.firstElementChild.getBoundingClientRect().height, 0) / full.length
+      : (W - (per - 1) * gap) / (per * items.reduce((s, it) => s + it.ratio, 0) / items.length);
+    const sum = tail.reduce((s, it) => s + it.ratio, 0), avail = W - gap * (tail.length - 1);
+    if (sum * h > avail) h = avail / sum;
+    [...last.children].forEach((img, k) => { img.style.flex = "0 0 auto"; img.style.width = tail[k].ratio * h + "px"; });
+  }
+}
+
+function renderProject(p){
+  const groups = p.groups.filter(g => g.photos.length)
+    .sort((x, y) => (y.date || "").localeCompare(x.date || ""));   // du plus récent au plus ancien
+  document.title = `SHAPSITA – ${p.pageTitle || p.title}`;
+  app.innerHTML = `<section class="project"><h1>${p.pageTitle || p.title}</h1>` +
+    (groups.length
+      ? groups.map(g => {
+          const lab = g.label ? `<h2 class="group-label${p.labelBelow ? " below" : ""}">${g.label}</h2>` : "";
+          return `<div class="group">${p.labelBelow ? "" : lab}<div class="rows"></div>${p.labelBelow ? lab : ""}</div>`;
+        }).join("")
+      : `<p class="empty">Coming soon</p>`) + `</section>`;
+  if (!groups.length) return;
+  const boxes = [...app.querySelectorAll(".rows")], me = ++token;
+  Promise.all(groups.map(g => Promise.all(g.photos.map(loadRatio)))).then(lists => {
+    if (me !== token) return;                               // l'utilisateur a changé de page entre-temps
+    const items = lists.map(l => l.filter(Boolean));
+    const draw = () => boxes.forEach((box, i) => {
+      buildRows(box, items[i], groups[i].label || p.title);   // texte alternatif = titre du projet
+      box.parentElement.hidden = !items[i].length;           // bloc sans aucune image trouvée : masqué
+    });
+    draw(); boxes.forEach(b => b.classList.add("ready"));
+    window.onresize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(draw, 150); };
+  });
+}
+
+/* ---- Photo ouverte au clic : flèches, clavier ←/→, glissement du doigt ---- */
+const viewer = document.getElementById("viewer"), viewerImg = viewer.querySelector("img");
+const btnPrev = viewer.querySelector(".prev"), btnNext = viewer.querySelector(".next");
+let gallery = [], idx = 0;
+
+function showPhoto(i){
+  idx = Math.max(0, Math.min(gallery.length - 1, i));
+  const img = gallery[idx];
+  viewerImg.src = img.currentSrc || img.src; viewerImg.alt = img.alt;
+  btnPrev.hidden = idx === 0; btnNext.hidden = idx === gallery.length - 1;       // pas de flèche aux extrémités
+  [gallery[idx - 1], gallery[idx + 1]].forEach(n => { if (n) new Image().src = n.currentSrc || n.src; });   // précharge
+}
+const closeViewer = () => { viewer.classList.remove("open"); viewer.setAttribute("aria-hidden","true"); document.body.classList.remove("viewing"); };
+const viewerOpen = () => viewer.classList.contains("open");
+
+app.addEventListener("click", e => {
+  const img = e.target.closest(".row img");
+  if (!img) return;
+  gallery = [...app.querySelectorAll(".row img")];
+  showPhoto(gallery.indexOf(img));
+  viewer.classList.add("open"); viewer.setAttribute("aria-hidden","false"); document.body.classList.add("viewing");
+});
+viewer.addEventListener("click", closeViewer);
+btnPrev.addEventListener("click", e => { e.stopPropagation(); showPhoto(idx - 1); });
+btnNext.addEventListener("click", e => { e.stopPropagation(); showPhoto(idx + 1); });
+document.addEventListener("keydown", e => {
+  if (!viewerOpen()) return;
+  if (e.key === "ArrowLeft")  showPhoto(idx - 1);
+  if (e.key === "ArrowRight") showPhoto(idx + 1);
+});
+let touchX = null;
+viewer.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive:true });
+viewer.addEventListener("touchend", e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX; touchX = null;
+  if (Math.abs(dx) > 50) showPhoto(idx + (dx < 0 ? 1 : -1));                  // glisser vers la gauche = photo suivante
+}, { passive:true });
+
+/* ---- Routage par #ancre ---- */
+function route(){
+  closeViewer(); window.onresize = null; token++;
+  const p = PROJECTS.find(x => x.slug === location.hash.replace(/^#\/?/, ""));
+  p ? renderProject(p) : renderHome();
+  document.querySelectorAll("#menu-list a").forEach(a =>                       // dossier courant dans le menu
+    p && a.getAttribute("href") === "#" + p.slug ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter");   // fondu
+  window.scrollTo(0, 0);
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeViewer(); });
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
