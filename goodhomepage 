@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHAPSITA</title>
+<style>
+:root{
+  --gap:clamp(14px,2.4vw,32px);       /* espace entre les covers */
+  --pad:clamp(20px,6vw,90px);          /* marges du header */
+  --grid-w:700px;                      /* largeur max de la grille */
+  --logo-h:clamp(40px,5.8vw,66px);
+  --hp:clamp(20px,4vw,44px);           /* marge haute/basse du header */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#111;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+
+/* HEADER : logo centré, icônes à droite */
+.site-header{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  padding:var(--hp) var(--pad)}
+.logo img{height:var(--logo-h);width:auto}
+.header-icons{position:absolute;right:var(--pad);top:calc(var(--hp) + var(--logo-h)/2);transform:translateY(-50%);display:flex;gap:16px}
+.header-icons a{display:block;width:22px;height:22px;transition:opacity .2s}
+.header-icons a:hover{opacity:.4}
+.header-icons svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:.9;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* GRILLE : 2 par ligne, covers 4:3 paysage */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap);
+  width:min(var(--grid-w),100% - 2*clamp(28px,12vw,160px));margin:0 auto;padding:0 0 clamp(40px,6vw,80px)}
+.card{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#eee}
+.card img{width:100%;height:100%;object-fit:cover}
+.card{container-type:inline-size}
+.card .label{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;
+  padding:0 7%;background:rgba(255,255,255,.7);color:#444;opacity:0;transition:opacity .3s;
+  font-family:"Helvetica Neue","HelveticaNeue-Light","Helvetica Neue Light",Helvetica,Arial,sans-serif;
+  font-weight:100;font-size:5cqw;text-transform:uppercase}   /* lettres réparties sur toute la largeur */
+.card .label i{font-style:normal}
+.card:hover .label{opacity:1}
+@media (hover:none){.card .label{opacity:1;inset:auto 0 0 0;padding:8px 7%;font-size:3.6cqw}}
+/* 5e cover seule sur la dernière ligne : centrée */
+.card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc((100% - var(--gap))/2)}
+@media (max-width:560px){.card:last-child:nth-child(odd){width:100%}}
+@media (max-width:560px){.grid{grid-template-columns:1fr;width:min(var(--grid-w),100% - 56px)}}
+
+
+/* MENU BURGER (tout à gauche du header) : se déroule au survol, sans recouvrir les covers */
+.nav{position:absolute;left:calc(var(--pad) - 12px);top:calc(var(--hp) + var(--logo-h)/2);
+  transform:translateY(-50%);z-index:30}
+.burger{display:block;width:46px;height:46px;padding:11px;background:none;border:0;cursor:pointer;color:#111}
+.burger svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:.9;
+  stroke-linecap:round;transition:opacity .2s}
+.dropdown{position:absolute;top:100%;left:0;padding:8px 12px 0;
+  opacity:0;visibility:hidden;clip-path:inset(0 0 100% 0);
+  transition:clip-path .45s ease,opacity .3s ease,visibility 0s .45s}
+.nav.open .dropdown{opacity:1;visibility:visible;clip-path:inset(0);transition:clip-path .45s ease,opacity .3s ease}
+.nav.open .burger svg{opacity:.45}
+@media (hover:hover){
+  .nav:hover .dropdown,.nav:focus-within .dropdown{opacity:1;visibility:visible;clip-path:inset(0);
+    transition:clip-path .45s ease,opacity .3s ease}
+  .nav:hover .burger svg{opacity:.45}
+}
+.dropdown ul{list-style:none;display:flex;flex-direction:column;gap:16px}
+.dropdown a{display:block;font-family:"Helvetica Neue","HelveticaNeue-Light","Helvetica Neue Light",Helvetica,Arial,sans-serif;
+  font-size:11px;font-weight:200;letter-spacing:.26em;text-transform:uppercase;color:#444;transition:opacity .2s}
+.dropdown a:hover{opacity:.4}
+
+/* Écrans moins larges (pas assez de marge à gauche) : le menu se déroule dans le header et pousse les covers vers le bas */
+@media (max-width:1099px){
+  .nav{display:contents}
+  .dropdown{position:static;flex:0 0 100%;order:3;overflow:hidden;max-height:0;padding:0;
+    clip-path:none;opacity:1;visibility:visible;transition:max-height .45s ease}
+  .dropdown ul{padding:0 0 4px;align-items:flex-start}
+  .nav.open .dropdown{max-height:360px;padding-top:14px;padding-bottom:10px}
+}
+@media (max-width:1099px) and (hover:hover){
+  .nav:hover .dropdown,.nav:focus-within .dropdown{max-height:360px;padding-top:14px;padding-bottom:10px}
+}
+.burger{position:absolute;left:calc(var(--pad) - 12px);top:calc(var(--hp) + var(--logo-h)/2);transform:translateY(-50%)}
+@media (min-width:1100px){.burger{position:static;transform:none}}
+
+/* FOOTER */
+.site-footer{text-align:center;padding:0 var(--pad) clamp(28px,4vw,48px);
+  font-size:11px;font-weight:300;letter-spacing:.14em;color:#999}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav" id="nav">
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="dropdown">
+      <svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg>
+    </button>
+    <nav class="dropdown" id="dropdown" aria-label="Folders">
+      <ul>
+        <li><a href="#">Editorial</a></li>
+        <li><a href="#">People</a></li>
+        <li><a href="#">Music</a></li>
+        <li><a href="#">Packshots</a></li>
+        <li><a href="#">Weddings</a></li>
+        <li><a href="#">Documentary</a></li>
+        <li><a href="#">Digitals</a></li>
+        <li><a href="#">Corporate</a></li>
+      </ul>
+    </nav>
+  </div>
+  <a class="logo" href="index.html"><img src="PORTFOLIO-HEADER.svg" alt="SHAPSITA"></a>
+  <div class="header-icons">
+    <a href="https://www.instagram.com/shapsitaa" target="_blank" rel="noopener" aria-label="Instagram">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>
+    </a>
+    <a href="mailto:shapsitaa@gmail.com" aria-label="Email">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+    </a>
+  </div>
+</header>
+
+
+
+<main class="grid">
+  <a class="card" href="#"><img src="grinchbodyhoodie004-cover-portfolio.jpg" alt="EDITORIAL"><span class="label" aria-hidden="true"><i>E</i><i>D</i><i>I</i><i>T</i><i>O</i><i>R</i><i>I</i><i>A</i><i>L</i></span></a>
+  <a class="card" href="#"><img src="moi1.jpg" alt="People"><span class="label" aria-hidden="true"><i>P</i><i>e</i><i>o</i><i>p</i><i>l</i><i>e</i></span></a>
+  <a class="card" href="#"><img src="Girlsloveromsii-5.jpg" alt="MUSIC"><span class="label" aria-hidden="true"><i>M</i><i>U</i><i>S</i><i>I</i><i>C</i></span></a>
+  <a class="card" href="#"><img src="packshot%2003r.jpg" alt="PACKSHOTS"><span class="label" aria-hidden="true"><i>P</i><i>A</i><i>C</i><i>K</i><i>S</i><i>H</i><i>O</i><i>T</i><i>S</i></span></a>
+  <a class="card" href="#"><img src="mariage020.jpg" alt="WEDDINGS"><span class="label" aria-hidden="true"><i>W</i><i>E</i><i>D</i><i>D</i><i>I</i><i>N</i><i>G</i><i>S</i></span></a>
+  <a class="card" href="#"><img src="manifestive015.jpg" alt="DOCUMENTARY"><span class="label" aria-hidden="true"><i>D</i><i>O</i><i>C</i><i>U</i><i>M</i><i>E</i><i>N</i><i>T</i><i>A</i><i>R</i><i>Y</i></span></a>
+</main>
+
+<footer class="site-footer">&copy; SHAPSITA 2026 &ndash; Photographer</footer>
+
+
+<script>
+/* Menu : s'ouvre au survol (CSS). Ce script gère le clic / toucher sur mobile. */
+(function(){
+  const nav = document.getElementById("nav"), burger = document.getElementById("burger");
+  const set = open => { nav.classList.toggle("open", open); burger.setAttribute("aria-expanded", open); };
+  burger.addEventListener("click", e => { e.stopPropagation(); set(!nav.classList.contains("open")); });
+  document.addEventListener("click", e => { if (!nav.contains(e.target)) set(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+})();
+</script>
+</body>
+</html>
