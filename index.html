@@ -107,6 +107,7 @@ a{color:inherit;text-decoration:none}
   line-height:1.7;text-transform:uppercase;text-align:left;color:#444;margin-bottom:clamp(18px,2.6vw,30px)}
 .group-label.below{margin:clamp(14px,2vw,24px) 0 0}
 .rows{display:flex;flex-direction:column;gap:var(--gap);opacity:0;transition:opacity .5s ease}
+.rows:empty{min-height:240px}        /* place réservée tant que les photos du projet ne sont pas chargées */
 .rows.ready{opacity:1}
 .row{display:flex;gap:var(--gap);justify-content:flex-start;align-items:flex-start}
 .row img{height:auto;min-width:0}
@@ -266,19 +267,20 @@ nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
 /* ---- Accueil ---- */
 function renderHome(){
   document.title = "SHAPSITA";
-  app.innerHTML = `<h1 class="sr-only">SHAPSITA – photography portfolio</h1><div class="grid">` + PROJECTS.filter(p => p.cover).map(p => {
+  app.innerHTML = `<h1 class="sr-only">SHAPSITA – photography portfolio</h1><div class="grid">` + PROJECTS.filter(p => p.cover).map((p, n) => {
     const name = p.title;                                         // nom affiché au survol
     const fs = Math.min(5, 85 / name.length);                     // taille réduite pour les noms longs
     return `
     <a class="card" href="#${p.slug}" aria-label="${name}">
-      <img src="${src(p.cover)}" alt="${name}">
+      <img src="${src(p.cover)}" alt="${name}"${n > 1 ? ' loading="lazy"' : ""}>
       <span class="label" aria-hidden="true" style="--fs:${fs.toFixed(2)}cqw">${[...name].map(c => `<i>${c === " " ? "&nbsp;" : c}</i>`).join("")}</span>
     </a>`;
   }).join("") + `</div>`;
 }
 
 /* ---- Page dossier : rangées de photos au format d'origine ---- */
-let token = 0, resizeTimer;
+let token = 0, resizeTimer, scrollTimer, io = null, scrollHandler = null;
+let hasMore = () => false, loadNext = () => Promise.resolve();      // utilisés par la photo ouverte
 
 function loadRatio(file){                      // renvoie le ratio largeur/hauteur de la photo
   return new Promise(res => {
@@ -289,31 +291,43 @@ function loadRatio(file){                      // renvoie le ratio largeur/haute
   });
 }
 
-function buildRows(box, items, title){
-  const per = window.innerWidth >= 900 ? 4 : 2;            // photos par rangée
-  box.innerHTML = "";
-  const rows = [];
-  for (let i = 0; i < items.length; i += per){
+const CHUNK = 4;                                             // les photos arrivent par paquets de 4 (une rangée à la fois)
+const perRow = () => window.innerWidth >= 900 ? 4 : 2;       // photos par rangée
+
+/* Ajoute à la page les rangées complètes qui ne sont pas encore affichées. Les rangées déjà affichées ne bougent pas.
+   `done` = toutes les photos du projet sont chargées : on peut alors afficher la dernière rangée incomplète. */
+function buildRows(box, items, title, done){
+  const per = perRow();
+  if (box._per !== per){ box.innerHTML = ""; box._rows = 0; box._tail = false; box._per = per; }   // (re)construction complète
+  const fullRows = Math.floor(items.length / per);
+  for (let r = box._rows; r < fullRows; r++){
     const row = document.createElement("div"); row.className = "row";
-    items.slice(i, i + per).forEach((it, k) => {
-      const img = new Image(); img.src = src(it.file); img.alt = `${title} ${i + k + 1}`; img.decoding = "async";
+    items.slice(r * per, r * per + per).forEach((it, k) => {
+      const img = new Image(); img.src = src(it.file); img.alt = `${title} ${r * per + k + 1}`; img.decoding = "async";
       img.style.flex = `${it.ratio} 1 0%`;                  // largeur proportionnelle au ratio => même hauteur sur la rangée
       row.appendChild(img);
     });
-    box.appendChild(row); rows.push(row);
+    box.appendChild(row);
   }
-  /* dernière rangée incomplète : même hauteur moyenne que les autres, centrée */
-  const last = rows[rows.length - 1];
-  if (last && last.children.length < per){
-    const W = box.clientWidth, gap = parseFloat(getComputedStyle(last).columnGap) || 0;
-    const full = rows.filter(r => r.children.length === per);
-    const tail = items.slice(items.length - last.children.length);
-    let h = full.length
-      ? full.reduce((s, r) => s + r.firstElementChild.getBoundingClientRect().height, 0) / full.length
-      : (W - (per - 1) * gap) / (per * items.reduce((s, it) => s + it.ratio, 0) / items.length);
-    const sum = tail.reduce((s, it) => s + it.ratio, 0), avail = W - gap * (tail.length - 1);
+  box._rows = fullRows;
+  /* dernière rangée incomplète : même hauteur moyenne que les autres, alignée à gauche */
+  const n = items.length % per;
+  if (done && n && !box._tail){
+    box._tail = true;
+    const W = box.clientWidth, rows = [...box.querySelectorAll(".row")];
+    const gap = parseFloat(getComputedStyle(box).rowGap) || 0;
+    const tail = items.slice(items.length - n);
+    let h = rows.length
+      ? rows.reduce((t, r) => t + r.firstElementChild.getBoundingClientRect().height, 0) / rows.length
+      : (W - (per - 1) * gap) / (per * items.reduce((t, it) => t + it.ratio, 0) / items.length);
+    const sum = tail.reduce((t, it) => t + it.ratio, 0), avail = W - gap * (n - 1);
     if (sum * h > avail) h = avail / sum;
-    [...last.children].forEach((img, k) => { img.style.flex = "0 0 auto"; img.style.width = tail[k].ratio * h + "px"; });
+    const row = document.createElement("div"); row.className = "row";
+    tail.forEach((it, k) => {
+      const img = new Image(); img.src = src(it.file); img.alt = `${title} ${items.length - n + k + 1}`; img.decoding = "async";
+      img.style.flex = "0 0 auto"; img.style.width = it.ratio * h + "px"; row.appendChild(img);
+    });
+    box.appendChild(row);
   }
 }
 
@@ -330,16 +344,50 @@ function renderProject(p){
       : `<p class="empty">Coming soon</p>`) + `</section>`;
   if (!groups.length) return;
   const boxes = [...app.querySelectorAll(".rows")], me = ++token;
-  Promise.all(groups.map(g => Promise.all(g.photos.map(loadRatio)))).then(lists => {
-    if (me !== token) return;                               // l'utilisateur a changé de page entre-temps
-    const items = lists.map(l => l.filter(Boolean));
-    const draw = () => boxes.forEach((box, i) => {
-      buildRows(box, items[i], groups[i].label || p.title);   // texte alternatif = titre du projet
-      box.parentElement.hidden = !items[i].length;           // bloc sans aucune image trouvée : masqué
-    });
-    draw(); boxes.forEach(b => b.classList.add("ready"));
-    window.onresize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(draw, 150); };
-  });
+  const items = groups.map(() => []), next = groups.map(() => 0), done = groups.map(() => false);
+  const started = groups.map(() => false), running = groups.map(() => null);
+  const far = i => boxes[i].getBoundingClientRect().bottom > window.innerHeight + 900;   // déjà assez de photos sous l'écran
+
+  const draw = i => {
+    buildRows(boxes[i], items[i], groups[i].label || p.title, done[i]);   // texte alternatif = titre du projet
+    boxes[i].parentElement.hidden = done[i] && !items[i].length;          // bloc sans aucune image trouvée : masqué
+    boxes[i].classList.add("ready");
+  };
+  /* Charge les photos d'un projet rangée par rangée : chaque rangée s'affiche dès que ses 4 photos sont prêtes.
+     On s'arrête quand il y a déjà assez de photos sous l'écran ; le défilement relance le chargement. */
+  const pump = (i, force) => {
+    if (running[i]) return running[i];
+    running[i] = (async () => {
+      let first = true;
+      while (!done[i] && me === token){
+        if (!(force && first) && items[i].length && far(i)) break;
+        first = false;
+        const chunk = groups[i].photos.slice(next[i], next[i] + CHUNK); next[i] += chunk.length;
+        const list = await Promise.all(chunk.map(loadRatio));
+        if (me !== token) return;                                          // l'utilisateur a changé de page entre-temps
+        items[i].push(...list.filter(Boolean));
+        done[i] = next[i] >= groups[i].photos.length;
+        draw(i);
+      }
+    })().finally(() => { running[i] = null; });
+    return running[i];
+  };
+  hasMore = () => done.some(d => !d);
+  loadNext = () => { const k = done.findIndex(d => !d); if (k < 0) return Promise.resolve(); started[k] = true; return pump(k, true); };
+
+  /* un projet ne commence à charger que lorsqu'on s'en approche en faisant défiler la page */
+  io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    io.unobserve(en.target);
+    for (let k = 0, last = boxes.indexOf(en.target); k <= last; k++){ started[k] = true; pump(k); }
+  }), { rootMargin: "900px 0px" });
+  boxes.forEach(b => io.observe(b));
+  scrollHandler = () => {
+    if (scrollTimer) return;
+    scrollTimer = setTimeout(() => { scrollTimer = null; groups.forEach((_, i) => { if (started[i] && !done[i]) pump(i); }); }, 120);
+  };
+  window.addEventListener("scroll", scrollHandler, { passive: true });
+  window.onresize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => boxes.forEach((b, i) => { b._per = null; draw(i); }), 150); };
 }
 
 /* ---- Photo ouverte au clic : flèches, clavier ←/→, glissement du doigt ---- */
@@ -351,7 +399,7 @@ function showPhoto(i){
   idx = Math.max(0, Math.min(gallery.length - 1, i));
   const img = gallery[idx];
   viewerImg.src = img.currentSrc || img.src; viewerImg.alt = img.alt;
-  btnPrev.hidden = idx === 0; btnNext.hidden = idx === gallery.length - 1;       // pas de flèche aux extrémités
+  btnPrev.hidden = idx === 0; btnNext.hidden = idx === gallery.length - 1 && !hasMore();   // pas de flèche aux extrémités
   [gallery[idx - 1], gallery[idx + 1]].forEach(n => { if (n) new Image().src = n.currentSrc || n.src; });   // précharge
 }
 const closeViewer = () => { viewer.classList.remove("open"); viewer.setAttribute("aria-hidden","true"); document.body.classList.remove("viewing"); };
@@ -366,23 +414,33 @@ app.addEventListener("click", e => {
 });
 viewer.addEventListener("click", closeViewer);
 btnPrev.addEventListener("click", e => { e.stopPropagation(); showPhoto(idx - 1); });
-btnNext.addEventListener("click", e => { e.stopPropagation(); showPhoto(idx + 1); });
+async function goNext(){
+  if (idx === gallery.length - 1 && hasMore()){                  // fin des photos chargées : charge le projet suivant
+    const cur = gallery[idx]; await loadNext();
+    gallery = [...app.querySelectorAll(".row img")]; idx = gallery.indexOf(cur);
+  }
+  showPhoto(idx + 1);
+}
+btnNext.addEventListener("click", e => { e.stopPropagation(); goNext(); });
 document.addEventListener("keydown", e => {
   if (!viewerOpen()) return;
   if (e.key === "ArrowLeft")  showPhoto(idx - 1);
-  if (e.key === "ArrowRight") showPhoto(idx + 1);
+  if (e.key === "ArrowRight") goNext();
 });
 let touchX = null;
 viewer.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive:true });
 viewer.addEventListener("touchend", e => {
   if (touchX === null) return;
   const dx = e.changedTouches[0].clientX - touchX; touchX = null;
-  if (Math.abs(dx) > 50) showPhoto(idx + (dx < 0 ? 1 : -1));                  // glisser vers la gauche = photo suivante
+  if (Math.abs(dx) > 50) dx < 0 ? goNext() : showPhoto(idx - 1);                  // glisser vers la gauche = photo suivante
 }, { passive:true });
 
 /* ---- Routage par #ancre ---- */
 function route(){
   closeViewer(); window.onresize = null; token++;
+  if (io) { io.disconnect(); io = null; }
+  if (scrollHandler) { window.removeEventListener("scroll", scrollHandler); scrollHandler = null; }
+  hasMore = () => false; loadNext = () => Promise.resolve();
   const p = PROJECTS.find(x => x.slug === location.hash.replace(/^#\/?/, ""));
   p ? renderProject(p) : renderHome();
   document.querySelectorAll("#menu-list a").forEach(a =>                       // dossier courant dans le menu
