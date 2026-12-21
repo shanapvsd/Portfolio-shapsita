@@ -9,16 +9,16 @@
 <!-- Icône d'onglet (favicon) : le logo -->
 <link rel="icon" type="image/svg+xml" href="PORTFOLIO-HEADER.svg">
 
-<!-- Aperçu du lien (Instagram, WhatsApp, iMessage, etc.)
-     ⚠ Les réseaux exigent une adresse COMPLÈTE : remplace https://VOTRE-DOMAINE.com par l'adresse
-     réelle du site une fois en ligne (même chose pour og:url et og:image). -->
+<!-- Aperçu du lien (Instagram, WhatsApp, iMessage, etc.) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SHAPSITA">
 <meta property="og:title" content="SHAPSITA">
 <meta property="og:description" content="Photography portfolio – editorial, brand content, people, music, packshots, weddings.">
-<meta property="og:url" content="https://VOTRE-DOMAINE.com/">
-<meta property="og:image" content="https://VOTRE-DOMAINE.com/grinchbodyhoodie004-cover-portfolio.jpg">
+<meta property="og:url" content="https://shapsita.com/">
+<meta property="og:image" content="https://shapsita.com/grinchbodyhoodie004-cover-portfolio.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://shapsita.com/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://shapsita.com/#website","name":"SHAPSITA","url":"https://shapsita.com/","publisher":{"@id":"https://shapsita.com/#person"}},{"@type":"Person","@id":"https://shapsita.com/#person","name":"SHAPSITA","jobTitle":"Photographer","url":"https://shapsita.com/","sameAs":["https://www.instagram.com/shapsitaa"]}]}</script>
 <style>
 /* ==========================================================
    VARIABLES
@@ -142,6 +142,8 @@ body.viewing{overflow:hidden}
 #app.enter{animation:fadein .55s ease both}
 @media (prefers-reduced-motion:reduce){#app.enter{animation:none}}
 
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 /* ==========================================================
    FOOTER
    ========================================================== */
@@ -264,7 +266,7 @@ nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
 /* ---- Accueil ---- */
 function renderHome(){
   document.title = "SHAPSITA";
-  app.innerHTML = `<div class="grid">` + PROJECTS.filter(p => p.cover).map(p => {
+  app.innerHTML = `<h1 class="sr-only">SHAPSITA – photography portfolio</h1><div class="grid">` + PROJECTS.filter(p => p.cover).map(p => {
     const name = p.title;                                         // nom affiché au survol
     const fs = Math.min(5, 85 / name.length);                     // taille réduite pour les noms longs
     return `
